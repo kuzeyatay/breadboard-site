@@ -104,14 +104,11 @@ const GLSL = /* glsl */ `
     float f = exp(-dot(d,d)*13.0); return normalize(d + 1e-4) * f * amt * c.w * vec2(1.0/uAspect, 1.0); }
 `;
 
-// Firefox draws WebGL and blurred panels more slowly, so it starts on a lighter setting
-const gecko = /firefox/i.test(navigator.userAgent);
-if (gecko) document.documentElement.classList.add("gecko");
-let maxRatio = gecko ? 1 : 1.75, fAvg = 16, fLast = 0, fCut = 0;
+let maxRatio = 1.75, fAvg = 16, fLast = 0, fCut = 0;
 const canvas = $("#field");
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !gecko, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
 } catch (e) { console.warn("WebGL unavailable", e); }
 
 const scene = new THREE.Scene();
@@ -150,7 +147,7 @@ if (renderer) {
 
   // grass blades: one triangle each
   {
-    const N = small ? 60000 : gecko ? 90000 : 150000;
+    const N = small ? 60000 : 150000;
     const pos = new Float32Array(N * 9), cor = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const x = ((rnd() + rnd() + rnd() - 1.5) / 1.5) * 46, z0 = rnd() * L, r = rnd();
@@ -185,7 +182,7 @@ if (renderer) {
 
   // flowers: petal-shaped point sprites that bloom as they come close
   {
-    const N = small ? 12000 : gecko ? 20000 : 30000;
+    const N = small ? 12000 : 30000;
     const pal = ["#a98bf5", "#f07fb0", "#f6d254", "#f4854a", "#f7f3e6", "#7fa8f5", "#e25a7a"].map((c) => new THREE.Color(c));
     const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), seed = new Float32Array(N * 2);
     for (let i = 0; i < N; i++) {
