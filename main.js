@@ -359,7 +359,7 @@ instPill.addEventListener("click", () => { instUser = inst.dataset.open !== "tru
 inst.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { instHover = true; syncInst(); } });
 inst.addEventListener("pointerleave", () => { instHover = false; syncInst(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { instUser = false; syncInst(); } });
-let instAuto = true;
+let instAuto = false;
 function syncInst() {
   const open = instUser ?? (instAuto || instHover);
   inst.dataset.open = String(open); instPill.setAttribute("aria-expanded", String(open));
@@ -400,8 +400,6 @@ function frame(now) {
   shaft.style.opacity = ((1 - day) * (0.75 + 0.1 * Math.sin(now / 1700))).toFixed(3);
 
   // installer + nav state
-  const auto = sy < H * 0.45 && W > 980;
-  if (auto !== lastAuto) { lastAuto = auto; instAuto = auto; if (!auto) instUser = null; syncInst(); }
   const mid = sy + H * 0.5;
   navLinks.forEach((a) => {
     const t = document.querySelector(a.getAttribute("href")); if (!t) return;
