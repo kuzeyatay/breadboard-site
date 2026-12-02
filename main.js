@@ -104,6 +104,10 @@ const GLSL = /* glsl */ `
     float f = exp(-dot(d,d)*13.0); return normalize(d + 1e-4) * f * amt * c.w * vec2(1.0/uAspect, 1.0); }
 `;
 
+// Firefox draws WebGL and blurred panels more slowly, so it starts on a lighter setting
+const gecko = /firefox/i.test(navigator.userAgent);
+if (gecko) document.documentElement.classList.add("gecko");
+let maxRatio = gecko ? 1 : 1.75, fAvg = 16, fLast = 0, fCut = 0;
 const canvas = $("#field");
 let renderer = null;
 try {
@@ -117,10 +121,6 @@ const U = {
   uMouse: { value: new THREE.Vector2(9, 9) }, uFog: { value: new THREE.Color("#0a0e0b") }, uMap: { value: 0 }, uLift: { value: 0 },
 };
 const small = innerWidth < 800;
-// Firefox draws WebGL and blurred panels more slowly, so it starts on a lighter setting
-const gecko = /firefox/i.test(navigator.userAgent);
-if (gecko) document.documentElement.classList.add("gecko");
-let maxRatio = gecko ? 1 : 1.75, fAvg = 16, fLast = 0, fCut = 0;
 const graph = new THREE.Group();
 const centers = [];
 
