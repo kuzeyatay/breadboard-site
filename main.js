@@ -104,7 +104,6 @@ const GLSL = /* glsl */ `
     float f = exp(-dot(d,d)*13.0); return normalize(d + 1e-4) * f * amt * c.w * vec2(1.0/uAspect, 1.0); }
 `;
 
-let maxRatio = 1.75, fAvg = 16, fLast = 0, fCut = 0;
 const canvas = $("#field");
 let renderer = null;
 try {
@@ -346,7 +345,7 @@ function measure() {
   winScale = Math.min(1, (W - 40) / 1120, (H - 300) / 690);
   winY = Math.min(H / 2 - 24 - 345 * winScale, H * 0.14);
   if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxRatio));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.fov = W < H ? 62 : 50; camera.updateProjectionMatrix();
     U.uAspect.value = W / H;
@@ -625,12 +624,6 @@ function frame(now) {
       });
     }
     renderer.render(scene, camera);
-    // if frames stay slow for a few seconds, render the meadow at a lower resolution
-    const tNow = performance.now(), dt = fLast ? tNow - fLast : 16; fLast = tNow;
-    fAvg = fAvg * 0.95 + Math.min(dt, 100) * 0.05;
-    if (fAvg > 24 && maxRatio > 0.6 && tNow - fCut > 2500 && tNow > 5000) {
-      fCut = tNow; maxRatio = Math.max(0.6, Math.min(maxRatio, devicePixelRatio || 1) - 0.2); measure();
-    }
   }
 
   // feed the sound engine
