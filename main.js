@@ -770,3 +770,20 @@ document.fonts?.ready.then(measure);
 measure();
 if (q.has("y")) { history.scrollRestoration = "manual"; scrollTo(0, docH * parseFloat(q.get("y"))); }
 requestAnimationFrame(frame);
+
+// Download buttons fetch the newest published installer straight from GitHub releases
+// (pre-releases included). If GitHub can't be reached, they open the releases page.
+(async () => {
+  const links = $$(".inst-dl, .cta");
+  try {
+    const res = await fetch("https://api.github.com/repos/kuzeyatay/breadboard/releases?per_page=10", { headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) return;
+    for (const rel of await res.json()) {
+      if (rel.draft) continue;
+      const exe = rel.assets.find((a) => /setup.*\.exe$/i.test(a.name)) || rel.assets.find((a) => /\.exe$/i.test(a.name));
+      if (!exe) continue;
+      links.forEach((a) => { a.href = exe.browser_download_url; a.removeAttribute("target"); });
+      return;
+    }
+  } catch {}
+})();
