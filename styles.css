@@ -550,3 +550,7 @@ h1 .l2>span{font-style:italic;color:var(--em);animation-delay:.34s}
   .ch-prism .copy{width:auto}.ch-prism .copy>p:not(.eyebrow),.plist{display:none}
   .prism-wrap{right:50%;margin-right:calc(var(--pw) / -2);top:auto;bottom:16vh;margin-top:0}
 }
+
+/* no visible page scrollbar; scrolling still works */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
