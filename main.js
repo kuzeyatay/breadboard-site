@@ -107,7 +107,7 @@ const GLSL = /* glsl */ `
 const canvas = $("#field");
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !gecko, powerPreference: "high-performance" });
 } catch (e) { console.warn("WebGL unavailable", e); }
 
 const scene = new THREE.Scene();
@@ -117,6 +117,10 @@ const U = {
   uMouse: { value: new THREE.Vector2(9, 9) }, uFog: { value: new THREE.Color("#0a0e0b") }, uMap: { value: 0 }, uLift: { value: 0 },
 };
 const small = innerWidth < 800;
+// Firefox draws WebGL and blurred panels more slowly, so it starts on a lighter setting
+const gecko = /firefox/i.test(navigator.userAgent);
+if (gecko) document.documentElement.classList.add("gecko");
+let maxRatio = gecko ? 1 : 1.75, fAvg = 16, fLast = 0, fCut = 0;
 const graph = new THREE.Group();
 const centers = [];
 
@@ -146,7 +150,7 @@ if (renderer) {
 
   // grass blades: one triangle each
   {
-    const N = small ? 60000 : 150000;
+    const N = small ? 60000 : gecko ? 90000 : 150000;
     const pos = new Float32Array(N * 9), cor = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const x = ((rnd() + rnd() + rnd() - 1.5) / 1.5) * 46, z0 = rnd() * L, r = rnd();
@@ -181,7 +185,7 @@ if (renderer) {
 
   // flowers: petal-shaped point sprites that bloom as they come close
   {
-    const N = small ? 12000 : 30000;
+    const N = small ? 12000 : gecko ? 20000 : 30000;
     const pal = ["#a98bf5", "#f07fb0", "#f6d254", "#f4854a", "#f7f3e6", "#7fa8f5", "#e25a7a"].map((c) => new THREE.Color(c));
     const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), seed = new Float32Array(N * 2);
     for (let i = 0; i < N; i++) {
@@ -345,7 +349,7 @@ function measure() {
   winScale = Math.min(1, (W - 40) / 1120, (H - 300) / 690);
   winY = Math.min(H / 2 - 24 - 345 * winScale, H * 0.14);
   if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxRatio));
     renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.fov = W < H ? 62 : 50; camera.updateProjectionMatrix();
     U.uAspect.value = W / H;
@@ -624,6 +628,12 @@ function frame(now) {
       });
     }
     renderer.render(scene, camera);
+    // if frames stay slow for a few seconds, render the meadow at a lower resolution
+    const tNow = performance.now(), dt = fLast ? tNow - fLast : 16; fLast = tNow;
+    fAvg = fAvg * 0.95 + Math.min(dt, 100) * 0.05;
+    if (fAvg > 24 && maxRatio > 0.6 && tNow - fCut > 2500 && tNow > 5000) {
+      fCut = tNow; maxRatio = Math.max(0.6, Math.min(maxRatio, devicePixelRatio || 1) - 0.2); measure();
+    }
   }
 
   // feed the sound engine

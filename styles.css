@@ -554,3 +554,6 @@ h1 .l2>span{font-style:italic;color:var(--em);animation-delay:.34s}
 /* no visible page scrollbar; scrolling still works */
 html{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+/* Firefox: blurred glass over the moving meadow is costly, use solid tints instead */
+.gecko *{backdrop-filter:none!important}
+.gecko .links,.gecko .sound{background:color-mix(in srgb,var(--paper) 72%,transparent)}
